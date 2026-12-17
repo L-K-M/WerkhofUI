@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- React dialogs now focus the Button or Input marked with autoFocus after opening. An explicit onOpened callback still controls focus.
+
 ### Added
 
 - Native controls, opt-in CSS and a local example.

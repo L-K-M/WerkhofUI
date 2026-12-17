@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > LLM disclosure: This codebase was written with substantial help from large language models: AI coding agents working from the [`AGENTS.md`](AGENTS.md) brief in this repo.
 
-**Package version** v<!-- version -->0.1.1<!-- /version -->
+**Package version** v<!-- version -->0.1.2<!-- /version -->
 
 Werkhof UI provides controls for HTML, Svelte 5 and React 18 or 19. The [interactive example](demo/index.html) exercises a file form, action menu and confirmation dialog.
 
@@ -26,7 +26,7 @@ Serve dist/ over HTTP to open the example. Keep the package private. Copy the pa
 The initial Svelte brief now includes other renderers. Standard controls stay in the light DOM so forms work before hydration, labels target real inputs and native events carry values. The CSS and small ES modules work without a framework. React and Svelte remain optional peers. Host applications supply translations, routing, icons, data and validation rules.
 
 - For static pages, copy dist/werkhof.css and use wh-button, wh-input, wh-textarea, wh-select, wh-checkbox, wh-radio, wh-progress, wh-callout, wh-card and wh-badge classes on native elements. See demo/index.html. A separate [native stylesheet](static/native.css) is available directly from this repository for pages that already have their own appearance. Add wh-controls to a form or container to opt in. The host's unlayered CSS has priority.
-- For React import Button, LinkButton, Input, Select, Option, Checkbox, Field, Card, Badge, Callout, ProgressBar, Spinner, Dropdown, DropdownItem, Dialog, TabGroup, Tab, TabPanel or CopyButton from `@lkmc/werkhof-ui/react`. Button defaults to type button. Set type submit explicitly and use LinkButton for navigation. Use loading for pending actions. Mount a Dialog when open and unmount onClose. Supply onOpened for application-specific focus. Name the safe action with autoFocus when confirming deletion.
+- For React import Button, LinkButton, Input, Select, Option, Checkbox, Field, Card, Badge, Callout, ProgressBar, Spinner, Dropdown, DropdownItem, Dialog, TabGroup, Tab, TabPanel or CopyButton from `@lkmc/werkhof-ui/react`. Button defaults to type button. Set type submit explicitly and use LinkButton for navigation. Use loading for pending actions. Mount a Dialog when open and unmount onClose. Set autoFocus on a Werkhof Button or Input to focus it when the dialog opens. For deletion, focus the safe action. An onOpened callback takes precedence over this default.
 - For Svelte import Button, Input or Field from `@lkmc/werkhof-ui/svelte/Button`, replacing the final name as needed. Bind value and element on Input, use busy on Button. Field supplies id, describedBy and invalid to its child snippet. Use styled={false} to preserve existing button or input styles.
 - In bundled applications import `@lkmc/werkhof-ui/styles.css` once. Scope --wh-accent, --wh-on-accent, --wh-text, --wh-surface, --wh-border, --wh-edge, --wh-radius, --wh-focus, --wh-success, --wh-warning and --wh-danger to any container. Use data-tone for brand, neutral, success, warning or danger. Use data-appearance for outlined or plain actions.
 
