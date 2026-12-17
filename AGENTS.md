@@ -4,43 +4,15 @@ Guidance for AI coding agents working in the **WerkhofUI** repository.
 
 ## What WerkhofUI is
 
-WerkhofUI is a Svelte component library. The implementation bootstrap has not
-landed yet — there is no `package.json`, no sources, and no published artifact.
-Until the bootstrap lands, the build entry point fails with that explanation
-rather than pretending a plan-only checkout is a working library.
+WerkhofUI provides native HTML controls, opt-in CSS, Svelte 5 and React 18/19 bindings, and custom elements for composite interactions. See README.md for the packaging decision and public API.
 
 ## Stack and boundaries
 
-- Svelte components in TypeScript, packaged with the npm ecosystem. Target the
-  Node.js version pinned in `.nvmrc`; `.npmrc` pins exact dependency versions
-  (`save-exact=true`). Keep one committed `package-lock.json`, and set package
-  metadata to `license: "Unlicense"`, `private: true` until a publish decision
-  is made, and `type: "module"`.
-- Whether the release artifact is an npm publish, a git-consumed package, or a
-  static documentation/demo site is a design decision for the implementation
-  bootstrap — record it here and in the README when it is made. The release
-  workflow currently packages the built `dist/` tree as a zip and deliberately
-  fails if tagged before `package.json` exists.
-- No backend, account system, analytics or telemetry. Components ship their
-  own assets; no remote/CDN runtime dependencies.
+Use the Node version pinned in .nvmrc, TypeScript, exact dependencies and one committed package-lock.json. Keep the package private, ESM and Unlicense. Keep the runtime self-contained. No backend, analytics, telemetry or remote assets. Preserve keyboard behavior, native forms, local theme tokens and the no-framework path.
 
 ## Commands
 
-The implementation bootstrap is still in progress, so these become meaningful
-when `package.json` lands:
-
-```sh
-npm ci
-npm run check:foundation
-scripts/build.sh
-scripts/build.sh --check
-scripts/release.sh --check
-```
-
-`scripts/build.sh` fails clearly while the bootstrap is absent; do not treat
-a plan-only checkout as a successful library build. CI follows the same rule.
-When implementation exists, keep `npm run check:foundation` covering at least
-typecheck, lint, unit tests and the package build.
+Run npm ci, scripts/build.sh --clean and npm run test:browser. Install Playwright engines before browser checks. Run npm pack after the build to produce a local dependency. CI must cover lint, framework and TypeScript checks, unit tests, browser tests, packaging and notices.
 
 <!-- shared-rules:start -->
 

@@ -1,0 +1,100 @@
+/* Import once. Host theme tokens inherit through each local scope. */
+@layer werkhof {
+  :where(.wh-button,.wh-input,.wh-select,.wh-textarea,.wh-checkbox,.wh-radio,.wh-card,.wh-dialog,.wh-menu,.wh-callout,.wh-badge,.wh-tabs) {
+    box-sizing:border-box;
+    font:inherit;
+    color:var(--wh-text,#202731);
+  }
+  :where(.wh-button,.wh-input,.wh-select,.wh-textarea,.wh-menu button,.wh-tabs button,.wh-checkbox,.wh-radio,.wh-slider,.wh-divider,wh-color-picker input):focus-visible {
+    outline: 2px solid var(--wh-focus,var(--wh-accent,#17549f));
+    outline-offset: 3px;
+  }
+  :where(.wh-button,.wh-badge,.wh-callout,.wh-menu button) {
+    --wh-ink:var(--wh-accent,#145395);
+  }
+  :where(.wh-button,.wh-badge,.wh-callout,.wh-menu button)[data-tone=danger] { --wh-ink:var(--wh-danger,#a2202b) }
+  :where(.wh-button,.wh-badge,.wh-callout)[data-tone=success] { --wh-ink:var(--wh-success,#116839) }
+  :where(.wh-button,.wh-badge,.wh-callout)[data-tone=warning] { --wh-ink:var(--wh-warning,#8b4b02) }
+  :where(.wh-button,.wh-badge,.wh-callout)[data-tone=neutral] { --wh-ink:var(--wh-text,#364452) }
+  .wh-button,.wh-input,.wh-textarea,.wh-select {
+    background:var(--wh-surface,#fff);
+    border:1px solid var(--wh-border,#7b8590);
+    border-radius:var(--wh-radius,.375rem);
+    min-block-size:var(--wh-control-size,2.375rem);
+    min-inline-size:0;
+    max-inline-size:100%;
+    padding:.42em .75em;
+    line-height:1.4;
+  }
+  .wh-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.48em;
+    font-weight:600;
+    cursor:pointer;
+    text-decoration:none;
+    vertical-align:middle;
+    text-align:center;
+  }
+  .wh-button[data-size=small],.wh-input[data-size=small] { min-block-size:1.95rem; padding:.24em .58em }
+  .wh-button[data-tone]:not([data-tone=neutral]):not([data-appearance=plain],[data-appearance=outlined]) {
+    background:var(--wh-ink);
+    color:var(--wh-on-accent,#fff);
+    border-color:transparent;
+  }
+  .wh-button:is([data-appearance=plain],[data-appearance=outlined]) { color:var(--wh-ink) }
+  .wh-button[data-appearance=plain] { background:transparent; border-color:transparent }
+  .wh-button:not(:disabled,[aria-disabled=true]):hover { box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 9%,transparent) }
+  .wh-button:not(:disabled,[aria-disabled=true]):active { box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 16%,transparent) }
+  :where(.wh-button,.wh-input,.wh-textarea,.wh-select,.wh-radio,.wh-checkbox):is(:disabled,[aria-disabled=true]) { opacity:.6; cursor:not-allowed }
+  .wh-field { display:flex; flex-direction:column; min-inline-size:0; gap:.35rem }
+  .wh-field > span:first-child { font-weight:500 }
+  .wh-field-line,.wh-button-group { display:flex; gap:.4rem; align-items:center; min-inline-size:0 }
+  .wh-input,.wh-select,.wh-textarea { inline-size:100% }
+  :where(.wh-input,.wh-textarea,.wh-select)[aria-invalid=true] { border-color:var(--wh-danger,#a2202b) }
+  .wh-checkbox,.wh-radio,.wh-slider,.wh-progress { accent-color:var(--wh-accent,#145395) }
+  .wh-checkbox,.wh-radio { inline-size:1.15em; block-size:1.15em; margin:0 .4em 0 0; vertical-align:middle }
+  .wh-progress { inline-size:100%; block-size:.65rem }
+  .wh-card,.wh-dialog,.wh-menu {
+    color:var(--wh-text,#202731);
+    border:1px solid var(--wh-edge,#d4d9df);
+    background:var(--wh-surface,#fff);
+    border-radius:var(--wh-radius,.5rem);
+    padding:var(--wh-padding,1rem);
+  }
+  .wh-dialog,.wh-menu { box-shadow:0 6px 24px rgb(0 0 0 / .17) }
+  .wh-dialog { inline-size:min(var(--width,32rem),calc(100vw - 2rem)); max-block-size:calc(100dvh - 2rem); overflow:auto; overscroll-behavior:contain }
+  html:has(.wh-dialog[open]) { overflow:hidden }
+  .wh-dialog::backdrop { background:rgb(16 27 40 / .42) }
+  .wh-dialog > header { display:flex; gap:.5rem; align-items:center; justify-content:space-between; font-size:1.1em; font-weight:650; margin-block-end:1rem }
+  :where(.wh-dialog,.wh-card) > [slot=footer] { margin-block-start:1rem }
+  .wh-card > [slot=header] { margin-block-end:1rem }
+  .wh-callout,.wh-badge { color:var(--wh-ink); background:color-mix(in srgb,var(--wh-ink) 9%,var(--wh-surface,#fff)) }
+  .wh-callout { display:block; border-inline-start:3px solid var(--wh-ink); padding:.7rem .9rem; border-radius:var(--wh-radius,.35rem) }
+  .wh-badge { display:inline-block; font-size:.89em; font-weight:600; line-height:1.4; border-radius:1em; padding:.12em .6em }
+  wh-dropdown,.wh-dropdown { display:inline-block; position:relative }
+  .wh-menu { position:absolute; z-index:1000; padding:.25rem; min-inline-size:10rem; inline-size:max-content; max-inline-size:calc(100vw - 1rem); overflow:auto }
+  .wh-menu button { display:block; border:none; font:inherit; color:inherit; background:transparent; border-radius:.25rem; text-align:start; padding:.56em .85em; inline-size:100%; cursor:pointer }
+  .wh-menu button[data-tone=danger] { color:var(--wh-ink) }
+  .wh-menu button:is(:hover,:focus-visible) { background:color-mix(in srgb,currentColor 9%, transparent); outline-offset:-2px }
+  .wh-tabs { display:flex; gap:.3rem; overflow-x:auto; border-block-end:1px solid var(--wh-edge,#d4d9df); margin-block-end:1rem }
+  .wh-tabs button { white-space:nowrap; background:none; border:none; font:inherit; padding:.7em 1em; color:inherit; cursor:pointer; border-block-end:3px solid transparent; outline-offset:-3px }
+  .wh-tabs :is([aria-selected=true],[aria-pressed=true]) { color:var(--wh-accent,#145395); border-block-end-color:currentColor; font-weight:600 }
+  .wh-spinner { display:inline-block; vertical-align:middle; box-sizing:border-box; inline-size:1em; block-size:1em; border:.12em solid currentColor; border-inline-end-color:transparent; border-radius:50%; animation:wh-spin .85s linear infinite }
+  @keyframes wh-spin { to { transform:rotate(360deg) } }
+  @media (prefers-reduced-motion:reduce) { .wh-spinner { animation:none } }
+  wh-icon { display:inline-block; inline-size:1em; block-size:1em; vertical-align:-.13em; background:currentColor; mask:var(--wh-icon) center / contain no-repeat; flex:none; forced-color-adjust:none }
+  wh-icon[data-missing] { background:none }
+  wh-color-picker { display:inline-flex; align-items:center; gap:.4rem; min-width:0 }
+  wh-color-picker input[type=color] { width:2.1rem; min-width:1.6rem; height:2rem; padding:0; cursor:pointer }
+  wh-color-picker input[type=range] { min-width:2.25rem; width:4rem; accent-color:var(--wh-accent,#145395) }
+  wh-split-panel { display:grid; grid-template-columns: minmax(0,var(--wh-position,50%)) 10px minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
+  wh-split-panel[orientation=vertical] { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,var(--wh-position,50%)) 10px minmax(0,1fr) }
+  wh-split-panel > [slot] { min-width:0; min-height:0; overflow:auto }
+  .wh-divider { cursor:col-resize; touch-action:none; background:linear-gradient(to right,transparent 40%,var(--wh-border,#7b8590) 40% 60%,transparent 60%) }
+  [orientation=vertical] > .wh-divider { cursor:row-resize; background:linear-gradient(transparent 40%,var(--wh-border,#7b8590) 40% 60%,transparent 60%) }
+  .wh-divider:hover { background:var(--wh-accent,#145395) }
+  @media (pointer:coarse) { :where(.wh-button,.wh-input,.wh-select,.wh-menu button) { min-block-size:44px } }
+  @media (forced-colors:active) { wh-icon { background:ButtonText } .wh-button { border:1px solid ButtonText } }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Werkhof UI · Controls</title><link rel="stylesheet" href="./werkhof.css">
+<style>
+body { margin:0 auto; padding:clamp(1rem,5vw,4rem); max-width:52rem; color:#192c34; font:1rem/1.5 system-ui,sans-serif; --wh-accent:#11644d }
+h1,h2 { letter-spacing:-.035em; margin:0 0 1rem; line-height:1.25 }
+section { padding-block:1.6rem; border-block-start:1px solid #bac7c9; margin-top:1rem }
+form { display:grid; gap:1rem; max-width:24rem }
+.row { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center }
+output { display:block; margin-top:1rem }
+</style></head>
+<body><main><h1>Werkhof UI</h1>
+<section><h2>File details</h2>
+<form id="details"><label class="wh-field">File name<input class="wh-input" name="filename" value="Meeting notes" required></label>
+<label class="wh-field">Visibility<select name="access" class="wh-select"><option>Only me</option><option>Team</option></select></label>
+<label><input type="checkbox" class="wh-checkbox" name="updates">Notify me about changes</label>
+<div class="row"><button class="wh-button" data-tone="brand">Save changes</button><button class="wh-button" type="reset">Reset</button></div>
+</form><output id="summary"></output></section>
+<section><h2>Project files</h2>
+<div class="row"><span id="project">Meeting notes</span><span class="wh-badge" id="access">Only me</span>
+<wh-dropdown><button type="button" class="wh-button" slot="trigger">Actions</button>
+<button type="button" value="edit">Edit details</button><button type="button" value="archive">Archive</button></wh-dropdown></div>
+<dialog class="wh-dialog" aria-labelledby="title"><h2 id="title">Archive this file?</h2>
+<form method="dialog"><div class="row"><button class="wh-button" value="cancel" autofocus>Cancel</button>
+<button class="wh-button" data-tone="danger" value="archive">Archive file</button></div></form></dialog>
+</section></main>
+<script type="module">
+import {registerElements} from './elements.js';
+registerElements();
+const get = selector => document.querySelector(selector);
+const form = get('#details'), dialog = get('dialog'), summary = get('#summary');
+form.onsubmit = event => {
+  event.preventDefault();
+  const values = new FormData(form);
+  get('#project').textContent = values.get('filename');
+  get('#access').textContent = values.get('access');
+  summary.textContent = values.has('updates') ? 'Saved with notifications on.' : 'Saved with notifications off.';
+};
+form.onreset = () => { summary.textContent = ''; };
+get('wh-dropdown').addEventListener('wh-select', event => {
+  if (event.detail.value === 'edit') form.elements.filename.focus();
+  else { dialog.returnValue = ''; dialog.showModal(); }
+});
+dialog.onclose = () => {
+  if (dialog.returnValue === 'archive') {
+    get('#access').textContent = 'Archived';
+    summary.textContent = 'File archived.';
+  }
+};
+</script></body></html>

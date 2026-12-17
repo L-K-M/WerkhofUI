@@ -1,0 +1,47 @@
+{
+  "name": "@lkmc/werkhof-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Unlicense",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./dist/elements.js",
+    "./styles.css": "./dist/werkhof.css",
+    "./react": "./dist/react/index.js",
+    "./svelte/*": "./dist/svelte/*.svelte"
+  },
+  "peerDependencies": {
+    "react": "^18.3 || ^19",
+    "svelte": "^5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsc && node scripts/package.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:foundation": "eslint src && svelte-check --tsconfig ./tsconfig.json && npm run build && npm test",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "eslint": "9.39.5",
+    "playwright": "1.62.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "svelte": "5.57.3",
+    "svelte-check": "4.8.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
