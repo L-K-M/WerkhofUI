@@ -43,13 +43,14 @@
     color:var(--wh-on-accent,#fff);
     border-color:transparent;
   }
+  :is(.wh-button,.wh-input)[data-size=large] { min-block-size:3rem; font-size:1.12em }
   .wh-button:is([data-appearance=plain],[data-appearance=outlined]) { color:var(--wh-ink) }
   .wh-button[data-appearance=plain] { background:transparent; border-color:transparent }
   .wh-button:not(:disabled,[aria-disabled=true]):hover { box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 9%,transparent) }
   .wh-button:not(:disabled,[aria-disabled=true]):active { box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 16%,transparent) }
   :where(.wh-button,.wh-input,.wh-textarea,.wh-select,.wh-radio,.wh-checkbox):is(:disabled,[aria-disabled=true]) { opacity:.6; cursor:not-allowed }
   .wh-field { display:flex; flex-direction:column; min-inline-size:0; gap:.35rem }
-  .wh-field > span:first-child { font-weight:500 }
+  .wh-field > :is(span,label):first-child { font-weight:500 }
   .wh-field-line,.wh-button-group { display:flex; gap:.4rem; align-items:center; min-inline-size:0 }
   .wh-input,.wh-select,.wh-textarea { inline-size:100% }
   :where(.wh-input,.wh-textarea,.wh-select)[aria-invalid=true] { border-color:var(--wh-danger,#a2202b) }
@@ -75,6 +76,7 @@
   .wh-badge { display:inline-block; font-size:.89em; font-weight:600; line-height:1.4; border-radius:1em; padding:.12em .6em }
   wh-dropdown,.wh-dropdown { display:inline-block; position:relative }
   .wh-menu { position:absolute; z-index:1000; padding:.25rem; min-inline-size:10rem; inline-size:max-content; max-inline-size:calc(100vw - 1rem); overflow:auto }
+  .wh-menu[popover] { position:fixed; inset:auto; margin:0 }
   .wh-menu button { display:block; border:none; font:inherit; color:inherit; background:transparent; border-radius:.25rem; text-align:start; padding:.56em .85em; inline-size:100%; cursor:pointer }
   .wh-menu button[data-tone=danger] { color:var(--wh-ink) }
   .wh-menu button:is(:hover,:focus-visible) { background:color-mix(in srgb,currentColor 9%, transparent); outline-offset:-2px }

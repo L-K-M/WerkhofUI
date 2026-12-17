@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > LLM disclosure: This codebase was written with substantial help from large language models: AI coding agents working from the [`AGENTS.md`](AGENTS.md) brief in this repo.
 
-**Latest release:** v<!-- version -->0.1.0<!-- /version --> · [Download](https://github.com/L-K-M/WerkhofUI/releases/latest)
+**Package version** v<!-- version -->0.1.1<!-- /version -->
 
 Werkhof UI provides controls for HTML, Svelte 5 and React 18 or 19. The [interactive example](demo/index.html) exercises a file form, action menu and confirmation dialog.
 

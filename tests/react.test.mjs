@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createElement as h} from 'react';
+import {createElement as h, Fragment} from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import * as ui from '../dist/react/index.js';
 
@@ -26,4 +26,14 @@ test('tab links to its panel, other panels stay mounted and hidden', () => {
   assert.equal(view.match(/hidden=""/g).length,1);
   for (const [,id] of view.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g))
     assert.ok(view.includes('id="'+id+'"'));
+});
+
+test('fragments can group tab and panel pairs', () => {
+  const view = render(h(ui.TabGroup, {}, h(Fragment, {},
+    h(ui.Tab,{panel:'files'},'Files'),h(ui.TabPanel,{name:'files'},'Document'))));
+  assert.match(view,/role="tab".*Files/);
+  assert.match(view,/role="tabpanel".*Document/);
+});
+test('unstyled button keeps consumer data attributes', () => {
+  assert.match(render(h(ui.Button, {styled:false, 'data-size':'icon'})),/data-size="icon"/);
 });

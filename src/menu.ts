@@ -7,11 +7,34 @@ export function connectMenu(host: HTMLElement) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const items = () => Array.from(menu.querySelectorAll<HTMLElement>('[role=menuitem]:not(:disabled):not([hidden])'));
+  const topLayer = typeof menu.showPopover === 'function';
+  if (topLayer) menu.setAttribute('popover', 'manual');
+  const position = () => {
+    const rect = trigger.getBoundingClientRect();
+    const below = innerHeight - rect.bottom - 8;
+    const above = rect.top - 8;
+    const flip = below < menu.scrollHeight && above > below;
+    menu.style.maxHeight = Math.max(48, flip ? above : below) + 'px';
+    const rtl = getComputedStyle(host).direction === 'rtl';
+    const start = rtl ? rect.right - menu.offsetWidth : rect.left;
+    let x = Math.max(8, Math.min(start, innerWidth - menu.offsetWidth - 8));
+    let y = flip ? rect.top - menu.offsetHeight : rect.bottom;
+    if (!topLayer) {
+      const origin = host.getBoundingClientRect();
+      x -= origin.left;
+      y -= origin.top;
+    }
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+  };
   const outside = (event: PointerEvent) => {
     if (!event.composedPath().includes(host)) close();
   };
   const close = (restore = false) => {
     document.removeEventListener('pointerdown', outside, true);
+    window.removeEventListener('resize', position);
+    document.removeEventListener('scroll', position, true);
+    if (topLayer && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
     host.removeAttribute('open');
     trigger.setAttribute('aria-expanded', 'false');
@@ -24,15 +47,10 @@ export function connectMenu(host: HTMLElement) {
     menu.hidden = false;
     host.setAttribute('open', '');
     trigger.setAttribute('aria-expanded', 'true');
-    const rect = trigger.getBoundingClientRect();
-    const below = innerHeight - rect.bottom - 8;
-    const above = rect.top - 8;
-    const flip = below < menu.scrollHeight && above > below;
-    menu.style.maxHeight = Math.max(48, flip ? above : below) + 'px';
-    menu.style.insetInlineStart = rect.left + menu.offsetWidth > innerWidth - 8 ? 'auto' : '0';
-    menu.style.insetInlineEnd = menu.style.insetInlineStart === 'auto' ? '0' : 'auto';
-    menu.style.top = flip ? 'auto' : '100%';
-    menu.style.bottom = flip ? '100%' : 'auto';
+    if (topLayer) menu.showPopover();
+    position();
+    window.addEventListener('resize', position, options);
+    document.addEventListener('scroll', position, { ...options, capture: true });
     list[last ? list.length - 1 : 0].focus();
   };
   trigger.setAttribute('aria-haspopup', 'menu');
@@ -69,5 +87,5 @@ export function connectMenu(host: HTMLElement) {
   host.addEventListener('focusout', event => {
     if (!host.contains(event.relatedTarget as Node)) close();
   }, options);
-  return () => controller.abort();
+  return () => { controller.abort(); close(); };
 }

@@ -1,6 +1,7 @@
 import {cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 mkdirSync('dist', {recursive:true});
 cpSync('src/svelte','dist/svelte',{recursive:true});
+copyFileSync('static/native.css','dist/native.css');
 copyFileSync('src/werkhof.css','dist/werkhof.css');
 copyFileSync('demo/index.html','dist/index.html');
 copyFileSync('LICENSE','dist/LICENSE');

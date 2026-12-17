@@ -1,5 +1,5 @@
 import {
-  Children, forwardRef, isValidElement, useEffect, useId, useImperativeHandle,
+  Children, Fragment, forwardRef, isValidElement, useEffect, useId, useImperativeHandle,
   useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes,
   type InputHTMLAttributes, type OptionHTMLAttributes, type ReactNode, type ReactElement, type SelectHTMLAttributes
 } from 'react';
@@ -19,7 +19,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   styled = true, children, onClick, ...props
 }, ref) {
   return <button {...props} type={type} ref={ref} className={classes(styled && 'wh-button', className)}
-    data-tone={variant} data-size={size} data-appearance={appearance}
+    {...(variant && {'data-tone':variant})} {...(size && {'data-size':size})} {...(appearance && {'data-appearance':appearance})}
     disabled={disabled} aria-disabled={loading || disabled || props['aria-disabled']}
     aria-busy={loading || undefined} autoFocus={autoFocus} data-autofocus={autoFocus || undefined}
     onClick={loading ? event => event.preventDefault() : onClick}>
@@ -30,7 +30,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export function LinkButton({variant, size, appearance, className, ...props}:
   AnchorHTMLAttributes<HTMLAnchorElement> & Common & Pick<ButtonProps,'appearance'> & {href: string}) {
   return <a {...props} className={classes('wh-button',className)}
-    data-tone={variant} data-size={size} data-appearance={appearance}/>;
+    {...(variant && {'data-tone':variant})} {...(size && {'data-size':size})} {...(appearance && {'data-appearance':appearance})}/>;
 }
 
 export function Field({ label, children, style }: {label?: ReactNode; children: ReactNode; style?: CSSProperties}) {
@@ -76,10 +76,10 @@ export const Checkbox = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInp
 export function Card({className,...props}: HTMLAttributes<HTMLDivElement>) {
   return <div {...props} className={classes('wh-card',className)}/>;
 }
-export function Badge({variant,className,...props}: HTMLAttributes<HTMLSpanElement> & Common) {
+export function Badge({variant,className,...props}: HTMLAttributes<HTMLSpanElement> & Pick<Common,'variant'>) {
   return <span {...props} data-tone={variant} className={classes('wh-badge',className)}/>;
 }
-export function Callout({variant,className,...props}: HTMLAttributes<HTMLDivElement> & Common) {
+export function Callout({variant,className,...props}: HTMLAttributes<HTMLDivElement> & Pick<Common,'variant'>) {
   return <div {...props} data-tone={variant} className={classes('wh-callout',className)}/>;
 }
 export function Spinner(props: {style?: CSSProperties; label?: string}) {
@@ -122,11 +122,18 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   </dialog>;
 });
 
+function flatten(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap(child =>
+    isValidElement<{children?:ReactNode}>(child) && child.type === Fragment ? flatten(child.props.children) : [child]);
+}
+
 export function Dropdown({children}: {children: ReactNode}) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => connectMenu(ref.current!), []);
-  const nodes = Children.toArray(children);
+  const nodes = flatten(children);
   const trigger = nodes.find(child => isValidElement<{slot?:string}>(child) && child.props.slot === 'trigger');
+  const triggerType = isValidElement(trigger) ? trigger.type : undefined;
+  const triggerKey = isValidElement(trigger) ? trigger.key : undefined;
+  useEffect(() => connectMenu(ref.current!), [triggerType,triggerKey]);
   return <div ref={ref} className="wh-dropdown">{trigger}
     <div hidden role="menu" className="wh-menu">{nodes.filter(child => child !== trigger)}</div>
   </div>;
@@ -142,7 +149,7 @@ export function TabPanel({children}: PanelProps) { return <>{children}</>; }
 
 export function TabGroup({children, label}: {children: ReactNode; label?: string}) {
   const id = useId();
-  const nodes = Children.toArray(children);
+  const nodes = flatten(children);
   const tabs = nodes.filter((node): node is ReactElement<TabProps> => isValidElement<TabProps>(node) && node.type === Tab);
   const panels = nodes.filter((node): node is ReactElement<PanelProps> => isValidElement<PanelProps>(node) && node.type === TabPanel);
   const [active, setActive] = useState('');
@@ -150,10 +157,11 @@ export function TabGroup({children, label}: {children: ReactNode; label?: string
   return <>
     <div role="tablist" className="wh-tabs" aria-label={label}>
       {tabs.map(({props:{panel,children}}, i) => <button key={panel} type="button" role="tab"
-        id={id + '-tab-' + panel} aria-controls={id + '-panel-' + panel}
+        id={id + '-tab-' + panel} aria-controls={panels.some(p => p.props.name === panel) ? id + '-panel-' + panel : undefined}
         aria-selected={panel === current} tabIndex={panel === current ? 0 : -1}
         onClick={() => setActive(panel)} onKeyDown={event => {
-          const next = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:tabs.length-1}[event.key];
+          const step = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+          const next = {ArrowLeft:i-step, ArrowRight:i+step, Home:0, End:tabs.length-1}[event.key];
           if (next === undefined) return;
           event.preventDefault();
           const index = (next + tabs.length) % tabs.length;
@@ -162,7 +170,7 @@ export function TabGroup({children, label}: {children: ReactNode; label?: string
         }}>{children}</button>)}
     </div>
     {panels.map(({props:{name, children}}) => <div key={name} id={id + '-panel-' + name}
-      role="tabpanel" aria-labelledby={id + '-tab-' + name} hidden={name !== current}>{children}</div>)}
+      role="tabpanel" aria-labelledby={tabs.some(t => t.props.panel === name) ? id + '-tab-' + name : undefined} hidden={name !== current}>{children}</div>)}
   </>;
 }
 

@@ -35,9 +35,18 @@ for (const engine of [chromium, firefox, webkit]) {
       await page.getByText('Reset').click();
       assert.equal(await page.getByLabel('File name').inputValue(),'Meeting notes');
       const trigger = page.getByText('Actions');
+      await trigger.evaluate(el => {
+        // Reproduce a button embedded in a scrollable toolbar.
+        el.parentElement.style.overflow = 'hidden';
+        el.parentElement.style.height = el.offsetHeight + 'px';
+      });
       await trigger.focus();
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.locator(':focus').textContent(),'Edit details');
+      assert.ok(await page.locator('[role=menuitem]').first().evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(rect.left + 5,rect.top + 5));
+      }));
       await page.keyboard.press('Escape');
       assert.ok(await trigger.evaluate(el => el.matches(':focus')));
       await page.keyboard.press('ArrowUp');

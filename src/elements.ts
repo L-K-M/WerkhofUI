@@ -37,6 +37,7 @@ export function registerElements() {
           item.tabIndex = -1;
           list.append(item);
         }
+        if (!list.children.length) throw new Error('wh-dropdown needs direct child action buttons');
         this.append(list);
       }
       this.cleanup = connectMenu(this);
@@ -77,7 +78,9 @@ export function registerElements() {
       bar.setAttribute('aria-label', this.getAttribute('label') || 'Resize panes');
       bar.setAttribute('aria-valuemin', '10');
       bar.setAttribute('aria-valuemax', '90');
-      this.querySelector(':scope > [slot=end]')?.before(bar);
+      const end = this.querySelector(':scope > [slot=end]');
+      if (!end || !this.querySelector(':scope > [slot=start]')) throw new Error('wh-split-panel needs start and end slots');
+      end.before(bar);
       bar.onkeydown = e => {
         const delta = this.vertical ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
         if (delta.includes(e.key)) this.position += delta.indexOf(e.key) ? 2 : -2;
@@ -98,12 +101,25 @@ export function registerElements() {
   });
 
   if (!customElements.get('wh-color-picker')) customElements.define('wh-color-picker', class extends HTMLElement {
+    static observedAttributes = ['value', 'opacity'];
+    attributeChangedCallback(name: string) {
+      if (!this.childElementCount) return;
+      if (name === 'value') this.value = this.getAttribute('value') || '#000000';
+      this.alpha.hidden = !this.hasAttribute('opacity');
+    }
     private color = document.createElement('input');
     private alpha = document.createElement('input');
     private original = '';
     get value() { return this.original; }
     set value(input: string) {
       if (!CSS.supports('color', input)) return;
+      // Canvas premultiplies alpha, losing RGB when opacity reaches zero.
+      if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(input)) {
+        this.color.value = input.slice(0,7);
+        this.alpha.value = String(parseInt(input.slice(7) || 'ff',16));
+        this.original = input;
+        return;
+      }
       const canvas = document.createElement('canvas').getContext('2d');
       if (!canvas) return;
       canvas.fillStyle = input;
