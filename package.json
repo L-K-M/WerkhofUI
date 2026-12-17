@@ -1,6 +1,6 @@
 {
   "name": "@lkmc/werkhof-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Unlicense",
@@ -40,6 +40,7 @@
     "@eslint/js": "9.39.5",
     "@types/react": "18.3.33",
     "@types/react-dom": "18.3.7",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "playwright": "1.62.0",
     "react": "18.3.1",

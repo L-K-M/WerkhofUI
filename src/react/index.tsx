@@ -104,7 +104,14 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
   useEffect(() => {
     const dialog = node.current!;
     if (!dialog.open) dialog.showModal();
-    initialOpen.current?.(dialog);
+    if (initialOpen.current) {
+      initialOpen.current(dialog);
+    } else {
+      // React applies autoFocus while the dialog is still closed. Replay it
+      // after showModal so the browser does not leave focus on Close.
+      const targets = dialog.querySelectorAll<HTMLElement>('[data-autofocus="true"]:not(:disabled)');
+      Array.from(targets).find(el => el.closest('dialog') === dialog)?.focus();
+    }
     return () => dialog.close();
   }, []);
   return <dialog {...props} ref={node} aria-label={label} className={classes('wh-dialog',className)}

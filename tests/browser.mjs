@@ -1,6 +1,28 @@
 import {chromium, firefox, webkit} from 'playwright';
+import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+
+const fixture = await build({
+  entryPoints: ['tests/dialog.jsx'], bundle: true, write: false, jsx: 'automatic'
+});
+
+async function checkDialogFocus(page) {
+  await page.goto('about:blank');
+  await page.setContent('<main></main>');
+  await page.addScriptTag({content: fixture.outputFiles[0].text});
+  for (const name of ['Confirm', 'Rename', 'Custom']) {
+    const trigger = page.getByRole('button', {name, exact:true});
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog', {name});
+    await dialog.waitFor();
+    const target = name === 'Confirm' ? dialog.getByText('Cancel') : dialog.getByLabel('File name');
+    assert.ok(await target.evaluate(el => el.matches(':focus')), name + ' initial focus');
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({state:'detached'});
+    assert.ok(await trigger.evaluate(el => el.matches(':focus')), name + ' return focus');
+  }
+}
 
 // Serve only the packaged files, with no network or account dependency.
 for (const engine of [chromium, firefox, webkit]) {
@@ -69,6 +91,7 @@ for (const engine of [chromium, firefox, webkit]) {
     assert.match(await page.locator('wh-color-picker').evaluate(el => el.value),/81$/);
     await page.getByRole('separator').press('End');
     assert.equal(await page.getByRole('separator').getAttribute('aria-valuenow'),'90');
+    await checkDialogFocus(page);
     assert.deepEqual(errors,[]);
     console.log(engine.name(), 'OK');
   } finally { await browser.close(); }
