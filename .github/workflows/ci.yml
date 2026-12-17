@@ -27,7 +27,7 @@ jobs:
         run: shellcheck scripts/*.sh
 
   package:
-    name: Package build when implementation exists
+    name: Package and browser checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,35 +35,23 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Detect implementation bootstrap
-        id: bootstrap
-        run: |
-          if [ -f package.json ] && [ -f package-lock.json ]; then
-            echo present=true >> "$GITHUB_OUTPUT"
-          else
-            echo present=false >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Record plan-only state
-        if: steps.bootstrap.outputs.present != 'true'
-        run: echo 'package.json has not landed; the package build is intentionally not claimed for the plan-only baseline.'
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.bootstrap.outputs.present == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
-        if: steps.bootstrap.outputs.present == 'true'
         run: npm ci
 
       - name: Check and build
-        if: steps.bootstrap.outputs.present == 'true'
         run: npm run check:foundation
 
       - name: Verify package artifact
-        if: steps.bootstrap.outputs.present == 'true'
         run: |
           test -d dist
           test -s dist/Third-Party-Notices.txt
+          npm pack --dry-run
+      - name: Exercise packaged controls
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          npm run test:browser

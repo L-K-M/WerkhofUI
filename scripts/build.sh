@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Build WerkhofUI's package artifact. The implementation contract requires
 # typecheck, lint, unit tests and the package build; all run through the
-# package's check:foundation script. Until the implementation bootstrap
-# (package.json and lockfile) exists, this script fails with that explanation.
+# package's check:foundation script.
 #
 # Usage: scripts/build.sh [--clean] [--check]
 set -euo pipefail
@@ -25,7 +24,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ! -f package.json || ! -f package-lock.json ]]; then
-  echo 'error: the npm implementation bootstrap has not landed yet; see AGENTS.md.' >&2
+  echo 'error: package.json and package-lock.json are required.' >&2
   exit 1
 fi
 command -v npm >/dev/null 2>&1 || {

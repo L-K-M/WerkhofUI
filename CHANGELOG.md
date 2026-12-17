@@ -9,6 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Standard repository tooling: agent briefs, CI and release workflows,
-  dependabot, and the build/release entry points. The implementation bootstrap
-  (package.json and lockfile) has not landed yet.
+- Native controls, opt-in CSS and a local example.
+- Svelte 5 and React 18/19 bindings, menus, dialogs, icon mapping, colour input and split panels.
+- Static rendering tests and three-engine browser checks.
