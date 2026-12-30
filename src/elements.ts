@@ -56,7 +56,10 @@ export function registerElements() {
       this.size = undefined;
       this.layout();
     }
-    get position() { return this.size ?? 100 * (Number(this.getAttribute('position-in-pixels')) || this.extent / 2) / (this.extent || 1); }
+    get position() {
+      const start = parseFloat(this.getAttribute('position-in-pixels') ?? '');
+      return this.size ?? 100 * (Number.isNaN(start) ? this.extent / 2 : start) / (this.extent || 1);
+    }
     set position(value: number) {
       if (!Number.isFinite(value)) return;
       this.size = Math.min(90, Math.max(10, value));
@@ -113,7 +116,6 @@ export function registerElements() {
     get value() { return this.original; }
     set value(input: string) {
       if (!CSS.supports('color', input)) return;
-      // Canvas premultiplies alpha, losing RGB when opacity reaches zero.
       if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(input)) {
         this.color.value = input.slice(0,7);
         this.alpha.value = String(parseInt(input.slice(7) || 'ff',16));
@@ -122,11 +124,17 @@ export function registerElements() {
       }
       const canvas = document.createElement('canvas').getContext('2d');
       if (!canvas) return;
-      canvas.fillStyle = input;
-      canvas.fillRect(0, 0, 1, 1);
-      const rgba = canvas.getImageData(0, 0, 1, 1).data;
-      this.color.value = '#' + [...rgba.slice(0,3)].map(n => n.toString(16).padStart(2, '0')).join('');
-      this.alpha.value = String(rgba[3]);
+      const read = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillRect(0, 0, 1, 1);
+        return canvas.getImageData(0, 0, 1, 1).data;
+      };
+      this.alpha.value = String(read(input)[3]);
+      // Canvas premultiplies alpha, losing RGB when opacity reaches zero. Read the
+      // opaque color. A browser that doesn't know this syntax keeps the last one.
+      const rgb = read(`rgb(from ${input} r g b / 1)`).slice(0, 3);
+      this.color.value = '#' + [...rgb].map(n => n.toString(16).padStart(2, '0')).join('');
       this.original = input;
     }
     connectedCallback() {

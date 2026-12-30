@@ -79,7 +79,8 @@ export function connectMenu(host: HTMLElement) {
     }
     const list = items();
     const i = list.indexOf(document.activeElement as HTMLElement);
-    const index = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[key];
+    // On the trigger, i is -1. Arrow Up then goes to the last item.
+    const index = { ArrowDown: i + 1, ArrowUp: Math.max(i, 0) - 1, Home: 0, End: list.length - 1 }[key];
     if (index === undefined || !list.length) return;
     event.preventDefault();
     list[(index + list.length) % list.length].focus();
