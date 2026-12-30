@@ -69,6 +69,9 @@ for (const engine of [chromium, firefox, webkit]) {
         const rect = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(rect.left + 5,rect.top + 5));
       }));
+      await trigger.evaluate(el => el.focus());
+      await page.keyboard.press('ArrowUp');
+      assert.equal(await page.locator(':focus').textContent(),'Archive');
       await page.keyboard.press('Escape');
       assert.ok(await trigger.evaluate(el => el.matches(':focus')));
       await page.keyboard.press('ArrowUp');
@@ -89,8 +92,28 @@ for (const engine of [chromium, firefox, webkit]) {
     assert.equal(await page.locator('[type=range]').inputValue(),'128');
     await page.locator('[type=range]').press('ArrowRight');
     assert.match(await page.locator('wh-color-picker').evaluate(el => el.value),/81$/);
+    // Colors without opacity keep their hue, and nearly transparent ones are exact.
+    for (const [value, opacity, raised] of [['rgba(255, 0, 0, 0)','0','#ff000001'],['rgba(200, 100, 50, 0.1)','26','#c864321b'],
+      ['transparent','0','#00000001'],['rebeccapurple','255','#663399']]) {
+      await page.locator('wh-color-picker').evaluate((el, value) => { el.value = value; }, value);
+      assert.equal(await page.locator('[type=range]').inputValue(),opacity);
+      await page.locator('[type=range]').press('ArrowRight');
+      if (opacity !== '255') assert.equal(await page.locator('wh-color-picker').evaluate(el => el.value),raised);
+      else assert.equal(await page.locator('wh-color-picker [type=color]').inputValue(),raised);
+    }
     await page.getByRole('separator').press('End');
     assert.equal(await page.getByRole('separator').getAttribute('aria-valuenow'),'90');
+    for (const [start, shown] of [['0','10'],['','50'],['wide','50']]) {
+      assert.equal(await page.evaluate(start => {
+        const panel = document.createElement('wh-split-panel');
+        panel.setAttribute('position-in-pixels', start);
+        panel.innerHTML = '<p slot="start">A</p><p slot="end">B</p>';
+        document.body.append(panel);
+        const value = panel.querySelector('[role=separator]').getAttribute('aria-valuenow');
+        panel.remove();
+        return value;
+      }, start),shown);
+    }
     await checkDialogFocus(page);
     assert.deepEqual(errors,[]);
     console.log(engine.name(), 'OK');

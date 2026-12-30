@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - React dialogs now focus the Button or Input marked with autoFocus after opening. An explicit onOpened callback still controls focus.
+- The color picker keeps the hue of transparent colors that aren't written as hex.
+- A split panel starts at the edge with position-in-pixels="0".
+- Arrow Up on the trigger of an open menu moves to the last item.
 
 ### Added
 
